@@ -90,7 +90,7 @@ export function interni(nave,intero=false){
    if(!ma){const h=big?26:20.5;bx(w1-3.2,w1-1,h-3,h+3,T0-.35,T1+.35,ottone);for(const t of[[T0-1.9,T0-.2],[T1+.2,T1+1.9]]){bx(w1-2.6,w1-1.6,h-.6,h+.6,...t,ottone);}bx(w1-6.4,w1-1.6,h-.5,h+.5,T0-2.3,T0-1.6,ottone);bx(w1-6.4,w1-1.6,h-.5,h+.5,T1+1.6,T1+2.3,ottone);}};
   if(tipo==='doppia'){foglia(0,l/2,1);taglio=G.children.length-da;foglia(l/2,l);}else foglia(0,l);
   battenti.push({chi,nome,X0,z0,dir,mezzo,l,a,Y,tipo,ang,a0,sc,taglio,pz:G.children.splice(da)});};
- const ringhiera=(P,al=22,mat=ottone)=>{for(let i=0;i<P.length;i++){const[x,y,z]=P[i];asta([x,y,z],[x,y-al,z],1.2,mat);if(i){const[a,b,c]=P[i-1];asta([a,b-al,c],[x,y-al,z],1.5,mat);asta([a,b-al*.5,c],[x,y-al*.5,z],.9,mat);}}};
+ const ringhiera=(P,al=22,mat=ottone)=>{if(window.PROVA)(window.RINGHIERE||(window.RINGHIERE=[])).push(P);for(let i=0;i<P.length;i++){const[x,y,z]=P[i];asta([x,y,z],[x,y-al,z],1.2,mat);if(i){const[a,b,c]=P[i-1];asta([a,b-al,c],[x,y-al,z],1.5,mat);asta([a,b-al*.5,c],[x,y-al*.5,z],.9,mat);}}};
  /* settore di anello attorno a (C, 0) */
  const settore=(C,r0,r1,a0,a1,Y,al,mat,n=24)=>{const P=[],U=[],I=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;for(const[r,y]of[[r0,Y],[r1,Y],[r1,Y+al],[r0,Y+al]]){const p=V(C+Math.cos(a)*r,y,Math.sin(a)*r);P.push(p.x,p.y,p.z);U.push(0,0);}if(i<n)for(let j=0;j<4;j++){const p=i*4+j,q=i*4+(j+1)%4;I.push(p,q,p+4,q,q+4,p+4);}}I.push(0,2,1,0,3,2);const e=n*4;I.push(e,e+1,e+2,e,e+2,e+3);faccia(P,U,I,mat);};
  const lampada=(X,Y,z,su=14)=>corpo('lanterna',()=>{pal(X,Y,z,5,m.lume);if(su)asta([X,Y-4,z],[X,Y-su,z],su>24?.42:.9,su>24?ferro:ottone);});
