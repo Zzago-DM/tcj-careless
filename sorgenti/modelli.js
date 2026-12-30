@@ -2,12 +2,12 @@
    con i colori e i rilievi impilati in due serie di immagini. Lo strato sta nella parte intera della coordinata u. */
 export const MODELLI={pronti:false,mat:null,geo:null,mis:null};
 export async function modelli(THREE,lato,fonte,passo){
- const lg=lato<512||fonte.forme===''?'_s':'',J=fonte['indice'+lg]||await(await fetch(`./modelli/indice${lg}.json`)).json();
- const B=fonte['forme'+lg]?Uint8Array.from(atob(fonte['forme'+lg]),c=>c.charCodeAt(0)).buffer:await(await fetch(`./modelli/forme${lg}.bin`)).arrayBuffer();
+ const lg=lato<512||fonte.forme===''?'_s':'',J=fonte['indice'+lg]||await(await fetch(globalThis.VF(`./modelli/indice${lg}.json`))).json();
+ const B=fonte['forme'+lg]?Uint8Array.from(atob(fonte['forme'+lg]),c=>c.charCodeAt(0)).buffer:await(await fetch(globalThis.VF(`./modelli/forme${lg}.bin`))).arrayBuffer();
  const n=J.n,crea=()=>{const t=new THREE.DataArrayTexture(new Uint8Array(lato*lato*4*n),lato,lato,n);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=lato>=512?6:2;t.colorSpace=THREE.NoColorSpace;return t;},A=crea(),N=crea();
  const c=document.createElement('canvas');c.width=c.height=lato;const x=c.getContext('2d',{willReadFrequently:true});let k=0;
  const apri=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('modelli'));i.src=u;});
- const FILA=[];for(let i=0;i<n;i++)for(const t of['a','n'])FILA.push([t,i]);const via=(t,i)=>fonte.im?fonte.im(t,i):`./modelli/${lato<=128?'p/':''}${t}${String(i).padStart(2,'0')}.webp`,PR=[],prendi=j=>{for(let q=j;q<Math.min(j+8,FILA.length);q++)if(!PR[q]){PR[q]=apri(via(...FILA[q]));PR[q].catch(()=>{});}return PR[j];};let j_=0;
+ const FILA=[];for(let i=0;i<n;i++)for(const t of['a','n'])FILA.push([t,i]);const via=(t,i)=>fonte.im?fonte.im(t,i):globalThis.VF(`./modelli/${lato<=128?'p/':''}${t}${String(i).padStart(2,'0')}.webp`),PR=[],prendi=j=>{for(let q=j;q<Math.min(j+8,FILA.length);q++)if(!PR[q]){PR[q]=apri(via(...FILA[q]));PR[q].catch(()=>{});}return PR[j];};let j_=0;
  for(let i=0;i<n;i++)for(const[t,T]of[['a',A],['n',N]]){const im=await prendi(j_);PR[j_++]=1;x.drawImage(im,0,0,lato,lato);T.image.data.set(x.getImageData(0,0,lato,lato).data,i*lato*lato*4);if(passo)passo(++k/(2*n));}
  A.needsUpdate=N.needsUpdate=true;for(const T of[A,N])T.onUpdate=()=>{T.image.data=null;};
  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,side:THREE.DoubleSide});m.userData.tipo='foto';m.envMapIntensity=.9;

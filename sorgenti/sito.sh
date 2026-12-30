@@ -23,8 +23,15 @@ for d in('modelli','trame','suoni'):
             q=f'{D}/{d}/p/{f}';os.makedirs(os.path.dirname(q),exist_ok=True)
             if not os.path.exists(q) or os.path.getmtime(q)<os.path.getmtime(f'{d}/{f}'):Image.open(f'{d}/{f}').resize((256,256) if d=='trame' else (128,128),Image.LANCZOS).save(q,quality=82,method=4)
 for f in('schema.webp','cielo_giorno.webp','cielo_alba.webp','cielo_tramonto.webp','cielo_notte.webp','luce.webp','luced0.webp','luced1.webp'):metti(f,leggi(f))
+VE={}
+for r,_,fs in os.walk(D):
+    q=os.path.relpath(r,D)
+    if q.split(os.sep)[0] not in('.','modelli','trame','suoni','pers','personaggi'):continue
+    for f in sorted(fs):
+        if f.endswith(('.webp','.bin','.mp3','.json','.glb')):VE[(f if q=='.' else q.replace(os.sep,'/')+'/'+f)]=hashlib.sha1(leggi(os.path.join(r,f))).hexdigest()[:6]
+VE=dict(sorted(VE.items()))
 v=hashlib.sha1(b.encode()).hexdigest()[:8]   # numero di versione: dopo un aggiornamento il browser non usa il codice vecchio
-metti('gioco.js',b.encode());h=re.sub(r'<script type="importmap">.*?</script>\n','',s[:m.start()])+f'<script src="gioco.js?v={v}"></script>'+s[m.end():]
+metti('gioco.js',b.encode());h=re.sub(r'<script type="importmap">.*?</script>\n','',s[:m.start()])+'<script>window.VERSIONI='+json.dumps(VE,separators=(',',':'))+'</script>'+f'<script src="gioco.js?v={v}"></script>'+s[m.end():]
 metti('index.html',h.encode());metti('.nojekyll',b'')
 print('versione',v)
 P
