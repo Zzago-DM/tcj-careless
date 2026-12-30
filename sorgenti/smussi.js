@@ -1,0 +1,12 @@
+/* Spigoli smussati: ogni scatola diventa un blocco con i bordi arrotondati, con gli stessi punti di prima. */
+export function smussa(THREE,radice,S){const fatti=new Map();let n=0;const q=new THREE.Vector3();
+ const scatola=(w,h,d,r)=>{const H=[w/2,h/2,d/2],P=[],N=[],I=[],id={};
+  for(let a=0;a<3;a++)for(const s of[1,-1]){const b=(a+1)%3,c=(a+2)%3,o=P.length/3;for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const p=[0,0,0];p[a]=s*H[a];p[b]=u*(H[b]-r);p[c]=v*(H[c]-r);const m=[0,0,0];m[a]=s;const g=[0,0,0];g[a]=s;g[b]=u;g[c]=v;id[a+':'+g]=P.length/3;P.push(...p);N.push(...m);}s>0?I.push(o,o+1,o+2,o,o+2,o+3):I.push(o,o+2,o+1,o,o+3,o+2);}
+  const tri=(i,j,k)=>{const A=[0,1,2].map(t=>P[j*3+t]-P[i*3+t]),B=[0,1,2].map(t=>P[k*3+t]-P[i*3+t]),X=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]],f=[0,1,2].reduce((s,t)=>s+X[t]*(P[i*3+t]+P[j*3+t]+P[k*3+t]),0);f>0?I.push(i,j,k):I.push(i,k,j);};
+  for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;for(const s of[1,-1])for(const t of[1,-1]){const g=v=>{const x=[0,0,0];x[a]=s;x[b]=t;x[c]=v;return x;},i=id[a+':'+g(-1)],j=id[a+':'+g(1)],k=id[b+':'+g(-1)],l=id[b+':'+g(1)];tri(i,j,l);tri(i,l,k);}}
+  for(const x of[1,-1])for(const y of[1,-1])for(const z of[1,-1]){const g=[x,y,z];tri(id['0:'+g],id['1:'+g],id['2:'+g]);}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(48),2));G.setAttribute('aB',new THREE.Float32BufferAttribute(new Float32Array(24).fill(1),1));G.setIndex(I);G.computeBoundingSphere();return G;};
+ radice.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.smusso||o.material.map)return;const g=o.geometry;if(g.attributes.position.count!==24||g.type!=='BoxGeometry'&&!(g.index&&g.index.count===36))return;g.computeBoundingBox();const b=g.boundingBox,p=g.attributes.position,e=1e-6;
+  for(let i=0;i<24;i++)for(const[x,l,h]of[[p.getX(i),b.min.x,b.max.x],[p.getY(i),b.min.y,b.max.y],[p.getZ(i),b.min.z,b.max.z]])if(Math.abs(x-l)>e&&Math.abs(x-h)>e)return;
+  const w=b.max.x-b.min.x,h=b.max.y-b.min.y,d=b.max.z-b.min.z,mi=Math.min(w,h,d);if(mi<=0)return;const me=[w,h,d].sort((a,b)=>a-b)[1],r=Math.min(mi*.34,me*.16,.85*S),k=[w,h,d,...b.min].map(x=>x.toFixed(6)).join();let G=fatti.get(k);if(!G){G=scatola(w,h,d,r);b.getCenter(q);G.translate(q.x,q.y,q.z);fatti.set(k,G);}
+  o.geometry=G;o.userData.smusso=1;n++;const m=o.material;if(m.flatShading){m.flatShading=false;m.needsUpdate=true;}});return n;}

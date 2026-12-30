@@ -1,0 +1,19 @@
+/* Quello che sta dietro pareti e pavimenti non si manda nemmeno a disegnare.
+   Gli oggetti sono raccolti per tratto e piano; ogni tanto si chiede alla scheda video se la scatola che li contiene si vede. Nel dubbio si disegna. */
+export function nascosti(THREE,ren,sc,S,lista,zona){
+ const gl=ren.getContext();if(!gl.createQuery)return null;const M1=S*21.538,TIPO=gl.ANY_SAMPLES_PASSED_CONSERVATIVE,gr=new Map(),b=new THREE.Box3(),PIANI=[[380,722],[700,872],[815,995],[935,1145]];
+ for(const o of lista){const g=o.geometry;o.updateWorldMatrix(true,false);if(o.isSkinnedMesh){const s=o.boundingSphere;b.setFromCenterAndSize(s.center,new THREE.Vector3().setScalar(s.radius*2));}else{if(!g.boundingBox)g.computeBoundingBox();b.copy(g.boundingBox).applyMatrix4(o.matrixWorld);}
+  const c=b.getCenter(new THREE.Vector3()),z=zona(c),p=PIANI[z%10],y0=840-b.max.y/S,y1=840-b.min.y/S,dentro=y0>p[0]&&y1<p[1]&&(b.max.z-b.min.z)/S<460,k=dentro?'z'+z+'|'+Math.floor((1440-c.z/S)/150)+(o.isSkinnedMesh?'s':''):'o'+o.id;let q=gr.get(k);if(!q)gr.set(k,q={l:[],b:new THREE.Box3(),via:false,q:null,ult:-99,vista:-99});q.l.push(o);q.b.union(b);}
+ const G=[...gr.values()],geo=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false,fog:false});mat.colorWrite=false;mat.depthWrite=false;
+ let n=0;const dir=new THREE.Vector3(),lim=(.5*M1)**2,v=new THREE.Vector3(),interno=b=>{for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z);if(!fr.containsPoint(v))return false;}return true;};const fr=new THREE.Frustum(),pv=new THREE.Matrix4(),lib=[];
+ for(const q of G){q.b.expandByScalar(.10*M1);const m=new THREE.Mesh(geo,mat);m.matrixAutoUpdate=m.matrixWorldAutoUpdate=false;const s=q.b.getSize(new THREE.Vector3()),c=q.b.getCenter(new THREE.Vector3());m.matrix.makeScale(s.x,s.y,s.z).setPosition(c);m.matrixWorld.copy(m.matrix);m.frustumCulled=false;m.renderOrder=60;m.visible=false;m.userData.ombra=1;m.onBeforeRender=()=>{q.q=lib.pop()||gl.createQuery();gl.beginQuery(TIPO,q.q);};m.onAfterRender=()=>gl.endQuery(TIPO);sc.add(m);q.m=m;q.p0=new THREE.Vector3();q.p1=new THREE.Vector3();q.d0=new THREE.Vector3();q.d1=new THREE.Vector3();q.vicino=q.b.clone().expandByScalar(.35*M1);q.tri=q.l.reduce((a,o)=>a+(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3,0);}
+ return{G,get via(){return G.filter(q=>q.via).length;},
+  /* prima di disegnare: legge le risposte arrivate, spegne i gruppi coperti, sceglie chi interrogare adesso */
+  passo(cam,vedi){n++;cam.updateMatrixWorld();cam.getWorldDirection(dir);fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let quanti=0;
+   for(let i=0;i<G.length;i++){const q=G[i];q.m.visible=false;if(q.q&&gl.getQueryParameter(q.q,gl.QUERY_RESULT_AVAILABLE)){const si=gl.getQueryParameter(q.q,gl.QUERY_RESULT);lib.push(q.q);q.q=null;q.via=!si&&n-q.vista<=1;q.p0.copy(q.p1);q.d0.copy(q.d1);q.intera=q.tutto;}
+    /* la risposta vale finche' ci si e' mossi poco; se la scatola usciva in parte dall'inquadratura basta girare appena per vederne un altro pezzo */if(q.via&&(q.p0.distanceToSquared(cam.position)>lim||!q.intera&&q.d0.dot(dir)<.99995))q.via=false;
+    if(!fr.intersectsBox(q.b)){q.via=false;q.vista=-99;if(q.sp){q.sp=false;for(const o of q.l)if(!vedi.has(o))o.visible=true;}continue;}
+    if(n-q.vista>1&&q.vista<0)q.ult=-99;q.vista=n;if(q.vicino.containsPoint(cam.position)){q.via=false;}
+    else if(!q.q&&n-q.ult>=(q.via?2:7+(i&3))&&quanti<26){q.ult=n;quanti++;q.m.visible=true;q.p1.copy(cam.position);q.d1.copy(dir);q.tutto=interno(q.b);}
+    if(q.via){for(const o of q.l)o.visible=false;q.sp=true;}else if(q.sp){q.sp=false;for(const o of q.l)if(!vedi.has(o))o.visible=true;}}},
+  tutti(){for(const q of G){q.via=false;q.m.visible=false;for(const o of q.l)o.visible=true;}}};}
