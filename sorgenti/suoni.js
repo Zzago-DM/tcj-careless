@@ -54,7 +54,7 @@ export function suoni({METRO,S,fonti,VIS}){
   campana(x,y,z,v=.5){for(const[k,a,t]of[[.5,.25,3.6],[1,.5,3.0],[1.19,.28,2.2],[1.5,.18,1.8],[2,.34,1.5],[2.66,.16,.9],[3.01,.10,.6]])tono({f:622*k,v:v*a*.42,T:t,x,y,z});suona('metallo',{v:.10*v,x,y,z,r:1.7,al:900});},
   corda(o){tono({f:176,v:.30,T:.20,tipo:'triangle',scende:.72,...o,eco:0});tono({f:352,v:.10,T:.12,tipo:'sawtooth',scende:.8,...o,eco:0});soffio({v:.20,da:1800,a:3600,poi:900,q:.9,T:.20,p:.15,...o});},
   pistola(o){suona('sparo',{v:.42,r:.82,...o});tono({f:150,v:.55,T:.20,scende:.30,...o});soffio({v:.55,da:2600,a:1400,poi:260,q:.5,T:.26,p:.05,tipo:'lowpass',...o});},
-  fendente(k,o){const c={panlan:[260,1500,.30,.55],asonnes:[620,3400,.18,.40],athena:[210,1200,.34,.60]}[k]||[400,2200,.25,.3];soffio({v:c[3],da:c[0],a:c[1]*cas(1.15,.88),poi:c[0]*1.4,q:1.5,T:c[2],p:.5,...o});},
+  fendente(k,o){const c={panlan:[260,1500,.30,.55],asonnes:[620,3400,.18,.40],athena:[210,1200,.34,.60],quarto:[420,2700,.19,.42]}[k]||[400,2200,.25,.3];soffio({v:c[3],da:c[0],a:c[1]*cas(1.15,.88),poi:c[0]*1.4,q:1.5,T:c[2],p:.5,...o});},
   ferma(si){fermo=si;livelli();if(brano&&si===false&&brano.a.paused)brano.a.play().catch(()=>{});},
   dorme(si){if(!C)return;sonno=si?.12:1;livelli();if(si)ferma_(2.2);},
   ora(s,subito){ora=s;if(subito&&!brano)prossimo=2.5;},

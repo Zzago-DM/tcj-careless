@@ -4,7 +4,8 @@ const lim=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,dolce=(a,b,x)=>{x=lim((x
 export const SECONDE={
  athena:{n:'Pistola',tipo:'pistola',colore:[.45,1.6,3.0],luce:0x8fdcff,cad:.24,osso:'ancaD',p:[-.262,.90,.005],corpo:0x8d98a2,scuro:0x23303a,fregio:0xc9b27a,impu:0x3a4a4c},
  asonnes:{n:'Pistola',tipo:'pistola',colore:[3.2,1.25,.35],luce:0xffa25a,cad:.24,osso:'ancaD',p:[-.285,.88,.02],corpo:0x3a3640,scuro:0x17151c,fregio:0x9a7440,impu:0x4a3a6c},
- panlan:{n:'Arco',tipo:'arco',colore:[1.5,.75,3.2],luce:0xa478ff,cad:1.05,osso:'petto',p:[.02,1.20,-.255],corpo:0x2a2230,scuro:0x15121a,fregio:0x7a5cff,impu:0x5a1f26}};
+ panlan:{n:'Arco',tipo:'arco',colore:[1.5,.75,3.2],luce:0xa478ff,cad:1.05,osso:'petto',p:[.02,1.20,-.255],corpo:0x2a2230,scuro:0x15121a,fregio:0x7a5cff,impu:0x5a1f26},
+ quarto:{n:'Pistola',tipo:'pistola',colore:[.5,1.5,3.2],luce:0x7ec8ff,cad:.24,osso:'ancaD',p:[-.300,.88,.02],corpo:0x23242c,scuro:0x101116,fregio:0xc08d42,impu:0x2b2830}};
 export function pistola(THREE,D){
  const G=new THREE.Group(),m=(c,r,me,e)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:me,...(e?{emissive:c,emissiveIntensity:e}:{})}),A=m(D.corpo,.34,.85),B=m(D.scuro,.5,.6),F=m(D.fregio,.32,.9),I=m(D.impu,.8,.0),L=m(D.luce,.4,0,1.5);
  const su=(g,k,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,k);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o;},P=Math.PI/2;

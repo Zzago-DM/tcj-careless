@@ -13,7 +13,7 @@ def metti(rel,dati):
     p=os.path.join(D,rel);os.makedirs(os.path.dirname(p) or '.',exist_ok=True)
     if not os.path.exists(p) or open(p,'rb').read()!=dati:open(p,'wb').write(dati)
 leggi=lambda f:open(f,'rb').read()
-for k in('asonnes','panlan','athena'):
+for k in('asonnes','panlan','athena','quarto'):
     for u in('','_m','_s'):metti(f'personaggi/{k}{u}.glb',gzip.compress(leggi(f'pers/{k}{u}.glb'),9,mtime=0))
     metti(f'pers/{k}_o.bin',leggi(f'pers/{k}_o.bin'));metti(f'personaggi/{k}.webp',leggi(f'../personaggi/{k}.webp') if os.path.exists(f'../personaggi/{k}.webp') else leggi(os.path.join(D,f'personaggi/{k}.webp')))
 for d in('modelli','trame','suoni'):

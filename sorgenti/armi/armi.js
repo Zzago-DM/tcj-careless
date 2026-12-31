@@ -330,6 +330,44 @@ corda(1.0,1.085,0.019,10,0.0046,7);
 
 
  return {arma:unisci(THREE,lancia)};}
+/* due spade gemelle a un filo: lama di madreperla venata d'oro, dorso d'oro intrecciato con gocce nere, guardia a traforo. Disegnate da zero.
+   Ogni spada: origine alla guardia, lama verso +y, filo verso +x, dorso verso -x */
+const PERNO_G=.33;
+function lameGemelle(THREE){
+ const R=rnd(23),v2=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+ const ORO=new THREE.MeshStandardMaterial({color:0xc79a48,metalness:.95,roughness:.30,envMapIntensity:1.25}),OROS=new THREE.MeshStandardMaterial({color:0x7d5a24,metalness:.9,roughness:.45}),NERO=new THREE.MeshStandardMaterial({color:0x08080b,metalness:.25,roughness:.10,envMapIntensity:1.6}),FER=new THREE.MeshStandardMaterial({color:0x2b231b,metalness:.8,roughness:.45});
+ /* trama della lama: bianco perla, nubi grigie, venature d'oro piu' fitte verso la guardia, punta d'acciaio */
+ const tela=(()=>{const W=160,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),m=g.createImageData(W,H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=y/H,n=fbm(x*.028+3,y*.016,1),n2=fbm(x*.05+n*4,y*.020+n*3,5),ve=Math.exp(-Math.pow((fbm(x*.030+n*2,y*.014,9)-.5)/.012,2))*(t<.80?1:0)*Math.max(0,1.15-t*1.1);let r=236-46*n2-20*n,q=231-46*n2-20*n,b=226-40*n2-18*n;r+=(196-r)*ve;q+=(146-q)*ve;b+=(58-b)*ve;const pu=Math.max(0,Math.min(1,(t-.90)/.10));r+=(120-r)*pu;q+=(118-q)*pu;b+=(118-b)*pu;const f=Math.max(0,1-(W-x)/14);r+=(250-r)*f*.6;q+=(250-q)*f*.6;b+=(252-b)*f*.6;const i=(y*W+x)*4;m.data[i]=r;m.data[i+1]=q;m.data[i+2]=b;m.data[i+3]=255;}
+  g.putImageData(m,0,0);const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.flipY=false;x.anisotropy=8;return x;})();
+ const PERLA=new THREE.MeshStandardMaterial({map:tela,metalness:.22,roughness:.20,envMapIntensity:1.35,side:THREE.DoubleSide});
+ const L=.70,asse=t=>-.004+.020*Math.sin(Math.PI*Math.min(1,t*.9))-.118*Math.pow(t,2.5),fil=t=>(.034+.004*Math.sin(t*5))*Math.pow(Math.max(0,1-Math.pow(Math.max(0,(t-.70)/.30),1.9)),.9),dor=t=>.021*Math.pow(Math.max(0,1-Math.pow(Math.max(0,(t-.70)/.30),2.2)),1);
+ function spada(){const G=new THREE.Group(),add=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o;},tubo=(p,r,m,n=p.length*3,k=6)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),n,r,k,false),m);
+  /* lama */{const S=90,C=9,pos=[],uv=[],ix=[];for(const s of[1,-1]){const b0=pos.length/3;for(let i=0;i<=S;i++){const t=i/S,x0=asse(t)-dor(t),x1=asse(t)+fil(t),sp=.0052*(1-.45*t);for(let j=0;j<=C;j++){const u=j/C,z=sp*(u<.28?.72+.28*u/.28:Math.pow(1-(u-.28)/.72,.85));pos.push(x0+(x1-x0)*u,t*L,z*s);uv.push(u,t);}}for(let i=0;i<S;i++)for(let j=0;j<C;j++){const a=b0+i*(C+1)+j,b=a+1,c=a+C+1,d=c+1;s>0?ix.push(a,b,c,b,d,c):ix.push(a,c,b,b,c,d);}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();add(g,PERLA);}
+  /* dorso d'oro: costola esterna, dentini, fondo nero, nastri intrecciati e gocce */
+  const T1=.66,P=(t,u,z=0)=>v2(asse(t)-dor(t)+u,t*L,z),riga=(t0,t1,f,n=30)=>Array.from({length:n+1},(_,i)=>f(t0+(t1-t0)*i/n));
+  {const N=60,pos=[],ix=[],la=t=>.0375*Math.min(1,(T1+.035-t)/.10);for(const s of[1,-1]){const b0=pos.length/3;for(let i=0;i<=N;i++){const t=T1*i/N,w=la(t);for(const[u,z]of[[-.0045,.0035],[.004,.0064],[w*.55,.0068],[w,.0052]]){const p=P(t,u,z*s);pos.push(p.x,p.y,p.z);}}for(let i=0;i<N;i++)for(let j=0;j<3;j++){const a=b0+i*4+j,b=a+1,c=a+4,d=c+1;s>0?ix.push(a,b,c,b,d,c):ix.push(a,c,b,b,c,d);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();add(g,NERO);}
+  tubo(riga(0,T1+.03,t=>P(t,-.0035)),.0062,ORO,70,8);tubo(riga(.30,T1+.05,t=>P(t,-.0085)),.0036,OROS,40,6);
+  for(let i=0;i<26;i++){const t=.06+i*.0235,p=P(t,-.0105);const o=add(new THREE.ConeGeometry(.0032,.0075,5),ORO,p.x,p.y,0);o.rotation.z=1.25;}
+  {const p=P(.335,-.010),s=new THREE.Shape();s.moveTo(0,-.030);s.lineTo(-.014,.012);s.lineTo(-.004,.010);s.lineTo(.004,.030);s.lineTo(.006,-.02);const g=new THREE.ExtrudeGeometry(s,{depth:.007,bevelEnabled:true,bevelSize:.0015,bevelThickness:.0015,bevelSegments:2});add(g,ORO,p.x,p.y,-.0035);}
+  const NG=5,f0=.035,f1=.545,mez=t=>.0175,amp=.0115;for(const s of[1,-1]){const z=.0078*s;
+   for(const q of[1,-1]){const br=t=>P(t,mez(t)+q*amp*Math.sin((t-f0)/(f1-f0)*NG*Math.PI),z+s*.0016*q*Math.cos((t-f0)/(f1-f0)*NG*Math.PI));tubo(riga(f0,f1,br,70),.0030,ORO,140,6);tubo(riga(f0,f1,t=>{const p=br(t);p.z+=s*.0024;return p;},70),.0011,OROS,140,4);}
+   for(let i=0;i<NG;i++){const t=f0+(f1-f0)*(i+.5)/NG,p=P(t,mez(t),z*.86),o=add(new THREE.SphereGeometry(1,18,12),NERO,p.x,p.y,p.z);o.scale.set(.0072,.0245,.0046);const a=P(t-.02,0),b=P(t+.02,0);o.rotation.z=Math.atan2(a.x-b.x,b.y-a.y);}
+   /* ricciolo che chiude il dorso */tubo([P(f1,mez(f1),z),P(.585,.030,z),P(.625,.028,z),P(.655,.014,z),P(T1+.03,.0,z*.6)],.0032,ORO,30,6);tubo([P(.56,.020,z),P(.60,.012,z),P(.635,.010,z)],.0022,ORO,18,5);
+   tubo(riga(0,.56,t=>P(t,.0365*Math.min(1,(T1+.035-t)/.10),z*.82),40),.0024,ORO,70,5);}
+  /* dente alla base del filo */{const s=new THREE.Shape();s.moveTo(.010,.050);s.lineTo(.036,.030);s.lineTo(.030,.012);s.lineTo(.044,-.004);s.lineTo(.016,-.012);s.lineTo(.004,.010);const g=new THREE.ExtrudeGeometry(s,{depth:.007,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:2});add(g,PERLA,0,0,-.0035);}
+  /* guardia: cornice a spigoli, fondo scuro e nodi */
+  const cor=[[-.026,.020],[-.052,-.030],[-.050,-.066],[-.018,-.108],[.016,-.098],[.020,-.060],[.044,-.030],[.030,-.006],[.004,.010]];{const s=new THREE.Shape();cor.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:.010,bevelEnabled:false});add(g,FER,0,0,-.005);
+   for(const z of[.009,-.009])for(let i=0;i<cor.length;i++){const a=cor[i],b=cor[(i+1)%cor.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]),o=add(new THREE.BoxGeometry(.0075,d+.005,.0072),ORO,(a[0]+b[0])/2,(a[1]+b[1])/2,z);o.rotation.z=Math.atan2(a[0]-b[0],b[1]-a[1]);}
+   for(const z of[.0090,-.0090])for(let k=0;k<3;k++){const p=[],cx=[-.016,-.024,-.004][k],cy=[-.022,-.060,-.066][k],r=[.020,.021,.018][k];for(let i=0;i<=40;i++){const a=i/40*6.283,q=r*(.62+.38*Math.cos(3*a+k));p.push(v2(cx+Math.cos(a+k)*q,cy+Math.sin(a+k)*q*1.05,z+.0018*Math.sin(a*5)));}tubo(p,.0024,ORO,90,5);}}
+  /* ala scura sul lato del filo */for(let i=0;i<5;i++){const s=new THREE.Shape(),l=.060-.007*i;s.moveTo(0,0);s.quadraticCurveTo(l*.5,.010,l,-.006);s.quadraticCurveTo(l*.5,-.012,0,-.010);const o=add(new THREE.ExtrudeGeometry(s,{depth:.004,bevelEnabled:true,bevelSize:.001,bevelThickness:.001,bevelSegments:1}),i%2?OROS:FER,.012,-.044-.010*i,-.002+(i%2?.003:-.003));o.rotation.z=.42-.20*i;}
+  /* impugnatura e pomolo */{const y0=-.104,pr=[[.0165,0],[.0185,-.006],[.0150,-.012],[.0120,-.020],[.0105,-.055],[.0112,-.085],[.0135,-.120],[.0150,-.140],[.0195,-.146],[.0205,-.152],[.0165,-.158],[.0190,-.168],[.0195,-.178],[.0150,-.196],[.0070,-.210],[.0005,-.215]].map(p=>new THREE.Vector2(p[0],y0+p[1]));const g=new THREE.LatheGeometry(pr.reverse(),28);g.scale(1,1,.86);add(g,ORO);for(let i=0;i<3;i++){const o=add(new THREE.TorusGeometry(.0122,.0016,5,24),OROS,0,y0-.030-.022*i,0);o.rotation.x=Math.PI/2;o.scale.y=.86;}}
+  /* catenella dalla guardia al pomolo */{const c=new THREE.CatmullRomCurve3([v2(.036,-.082),v2(.052,-.130),v2(.054,-.190),v2(.040,-.238),v2(.018,-.258)]),n=24,t=new THREE.TorusGeometry(.0046,.0015,5,10);for(let i=0;i<=n;i++){const p=c.getPoint(i/n),d=c.getTangent(i/n),o=add(t.clone(),FER,p.x,p.y,p.z);o.scale.set(.8,1.45,1);o.rotation.set(0,i%2?Math.PI/2:0,Math.atan2(-d.x,d.y),'ZYX');}}
+  return G;}
+ const X=new THREE.Group(),pezzi=[];
+ for(const v of[1,-1]){const a=spada();a.scale.set(v,1,1);const w=new THREE.Group();w.add(a);const M=unisci(THREE,w,v<0),E=new THREE.Group(),S=new THREE.Group();M.position.y=-PERNO_G;S.add(M);E.add(S);E.position.z=-.019*v;E.userData.v=v;X.add(E);pezzi.push(E);}
+ return{arma:X,pezzi};}
 export const ARMI={panlan:{n:'Spada',crea:spadaPanlan,lungo:1.41,punta:1.0,misura:{lung:1.495,largo:1.15},posti:{
  schiena:{n:'Schiena',osso:'petto',x:0,y:1.13,z:-.180,incl:36,pend:0,giro:0,perno:.40,asse:-.12,costume:true},
  fianco:{n:'Fianco sinistro',osso:'bacino',x:.210,y:.965,z:.03,incl:6,pend:62,giro:90,perno:.12,asse:0,costume:false}}},
@@ -340,7 +378,11 @@ export const ARMI={panlan:{n:'Spada',crea:spadaPanlan,lungo:1.41,punta:1.0,misur
  /* due accette incrociate a X: apre = quanto si allarga la X (gradi dalla verticale) */
  asonnes:{n:'Lame',crea:lameAsonnes,lungo:.78,punta:0,misura:{lung:.86,largo:1.1},posti:{
  alte:{n:'In alto',osso:'petto',x:0,y:1.22,z:-.25,incl:0,pend:0,giro:0,apre:40,asse:0},
- basse:{n:'In basso',osso:'petto',x:0,y:1.29,z:-.25,incl:180,pend:0,giro:0,apre:40,asse:0}}}};
+ basse:{n:'In basso',osso:'petto',x:0,y:1.29,z:-.25,incl:180,pend:0,giro:0,apre:40,asse:0}}},
+ /* due spade incrociate dietro la schiena, sopra il mantello */
+ quarto:{n:'Spade',crea:lameGemelle,lungo:1.0,punta:0,misura:{lung:1.0,largo:1.05},posti:{
+ alte:{n:'Impugnature in alto',osso:'petto',x:0,y:1.13,z:-.275,incl:180,pend:0,giro:0,apre:36,asse:0},
+ basse:{n:'Impugnature in basso',osso:'petto',x:0,y:1.20,z:-.275,incl:0,pend:0,giro:0,apre:36,asse:0}}}};
 /* le catene pendono: ogni fotogramma tornano verso il basso con un po' di ritardo */
 export function pendi(THREE,T,radice,dt){const C=T.userData.catene;if(!C||!T.parent)return;const q=pendi.q||(pendi.q=[0,1,2].map(()=>new THREE.Quaternion())),[pa,ra,w]=q;radice.getWorldQuaternion(ra);
  for(const c of C){c.parent.updateWorldMatrix(true,false);c.parent.getWorldQuaternion(pa);const u=c.userData;if(!u.q)u.q=ra.clone();u.q.slerp(ra,Math.min(1,dt*7));w.copy(pa).invert().multiply(u.q);c.quaternion.copy(w);}}

@@ -1,0 +1,9 @@
+.git
+.git/**
+sorgenti
+README.md
+wrangler.jsonc
+.assetsignore
+.nojekyll
+node_modules
+.wrangler

@@ -6,7 +6,8 @@ import {motore,prepara,g2r,lim,mix,dolce} from './posa.js';import {STILI,CAPRIOL
 export const COLPI={
  panlan:{des:.115,sin:.30,verso:-1,filo:[-.28,-.95],colore:0xcfc2ff},
  athena:{des:.66,sin:.38,verso:1,filo:[1.10,1.82],colore:0xc4ecff},
- asonnes:{doppie:1,des:-.115,verso:1,filo:[.10,.42],largo:.20,colore:0xffe2c4}};
+ asonnes:{doppie:1,des:-.115,verso:1,filo:[.10,.42],largo:.20,colore:0xffe2c4},
+ quarto:{doppie:1,des:-.505,verso:1,filo:[-.12,.36],largo:.20,colore:0xb4e6ff}};
 const NODI=['bacino','vita','petto','collo','testa','spallaS','gomitoS','polsoS','spallaD','gomitoD','polsoD'];
 export function attacco(THREE,g,O,base,k,Tm,misura,pugni,PE,mv){
  const C=COLPI[k],MO=motore(THREE,O,base,PE),{V,Q,R,HA,J}=MO,M=()=>new THREE.Matrix4(),su=V(0,1,0),X=V(1,0,0);
@@ -250,5 +251,5 @@ export function attacco(THREE,g,O,base,k,Tm,misura,pugni,PE,mv){
  let CA=null;const NA=96;function anelli(a,dt){if(!CA){if(!(a.x>.03))return;}const i=a.i;if(!CA)return;const o=CA[i];if(!(a.x>.03)){o.visible=false;a.me=null;return;}
   F.presa(a.mano,pr);const P=v1.copy(pr.p).clone(),E_=V(0,-.30*arma.L,0).applyQuaternion(a.q).add(a.p),l=P.distanceTo(E_),me=V().addVectors(P,E_).multiplyScalar(.5);me.y-=.05*l;if(!a.me)a.me=me.clone();else a.me.lerp(me,1-Math.exp(-dt*20));const K=a.me.clone().multiplyScalar(2).addScaledVector(P,-.5).addScaledVector(E_,-.5),n=Math.min(NA,Math.max(2,Math.ceil(l/.0285)));
   const p=V(),d=V(),q=Q(),z=V(1,1,1);for(let j=0;j<n;j++){const u=(j+.5)/n,w=1-u;p.copy(P).multiplyScalar(w*w).addScaledVector(K,2*w*u).addScaledVector(E_,u*u);d.copy(P).multiplyScalar(-2*w).addScaledVector(K,2*(w-u)).addScaledVector(E_,2*u).normalize();q.setFromUnitVectors(su,d).multiply(q2.setFromAxisAngle(su,j%2?Math.PI/2:0));o.setMatrixAt(j,m1.compose(p,q,z));}o.count=n;o.instanceMatrix.needsUpdate=true;o.visible=true;}
- if(C.doppie){const t=new THREE.TorusGeometry(.0105,.0034,5,9);t.scale(.74,1.5,1);CA=[0,1].map(()=>{const o=new THREE.InstancedMesh(t,Tm.userData.catene[0].material,NA);o.frustumCulled=false;o.visible=false;o.castShadow=true;g.add(o);return o;});}
+ if(C.doppie&&Tm.userData.catene){const t=new THREE.TorusGeometry(.0105,.0034,5,9);t.scale(.74,1.5,1);CA=[0,1].map(()=>{const o=new THREE.InstancedMesh(t,Tm.userData.catene[0].material,NA);o.frustumCulled=false;o.visible=false;o.castShadow=true;g.add(o);return o;});}
  return F;}

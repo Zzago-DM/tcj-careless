@@ -58,7 +58,7 @@ export function gesti(THREE,{S,METRO,fx,suo}){
   saluto:{T:()=>2.4,f(P,t,T){const k=fin(0,.45,T-.6,T,t);P.mani.D=mano(V(-.27,1.52,.20),V(.10+.35*Math.sin(t*9),.95,.10),V(-.10-.35*Math.sin(t*9),-1,-.12),k,.04);P.testa=[-.03*k,-.08*k,0];}}
  };
  /* ---------- quale gesto, dove e quando ---------- */
- const PERS={panlan:{conserte:1.3,schiena:1.4,stira:.6,colpi:1.2,pancia:.5,mento:1.2,nuca:.5},asonnes:{conserte:1.7,schiena:1.2,equip:1.5,mento:1.3,colpi:.6,pancia:.3,ventaglio:.4,spalle:.7},athena:{fianchi:1.8,stira:1.5,spalle:1.4,colpi:1.6,equip:1.6,pancia:1.6,schiena:.4,nuca:1.3}};
+ const PERS={panlan:{conserte:1.3,schiena:1.4,stira:.6,colpi:1.2,pancia:.5,mento:1.2,nuca:.5},asonnes:{conserte:1.7,schiena:1.2,equip:1.5,mento:1.3,colpi:.6,pancia:.3,ventaglio:.4,spalle:.7},quarto:{conserte:1.8,schiena:1.4,fianchi:.6,colpi:.8,equip:1.2,spalle:.8},athena:{fianchi:1.8,stira:1.5,spalle:1.4,colpi:1.6,equip:1.6,pancia:1.6,schiena:.4,nuca:1.3}};
  const pesi=x=>{const o=x.ora,notte=o<5.6||o>20.3,q=x.qui,W={fianchi:1,conserte:1,nuca:.6,equip:1.2,pugno:.5,spalle:.8,schiena:.5,mento:.3};
   if(x.fuori){Object.assign(W,notte?{brivido:3,scalda:2.4,cielo:3,orizzonte:.5}:{orizzonte:3,cielo:1,schiena:1.2});if(x.manichini)W.colpi=3;}
   else if(q==='ponte_comando'){W.schiena=3;W.orizzonte=notte?.2:1.8;W.conserte=1.6;if(notte)W.cielo=2;}

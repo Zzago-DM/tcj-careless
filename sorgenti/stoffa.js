@@ -4,9 +4,9 @@ const lim=(x,a,b)=>x<a?a:x>b?b:x;
 export function stoffa(THREE,G,O,base,k){
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),q1=Q(),q2=Q(),q3=Q(),a=V(),b=V(),c=V(),d=V(),e=V(),ve=V(),ce=V(),cp=V();
  /* rig = quanto la stoffa tiene la sua forma, aria = quanto la prende il vento, max = apertura massima in gradi */
- const D={panlan:{rig:26,aria:1.5,max:70},athena:{rig:13,aria:1.9,max:98},asonnes:{rig:15,aria:1.35,max:92}}[k],CH={panlan:{rig:150,aria:.5,max:16},athena:{rig:52,aria:1.3,max:64},asonnes:{rig:95,aria:.9,max:38}}[k];
+ const D={panlan:{rig:26,aria:1.5,max:70},athena:{rig:13,aria:1.9,max:98},asonnes:{rig:15,aria:1.35,max:92},quarto:{rig:8.5,aria:1.8,max:84}}[k],CH={panlan:{rig:150,aria:.5,max:16},athena:{rig:52,aria:1.3,max:64},asonnes:{rig:95,aria:.9,max:38},quarto:{rig:17,aria:1.5,max:80,mantello:1}}[k];
  const catena=(ossa,fine,o)=>{const L=ossa.map((n,i)=>i+1<ossa.length?base[ossa[i+1]].clone():fine.clone());return{ossa,L,l:L.map(v=>v.length()),n:L.map(v=>v.clone().normalize()),p:ossa.map(()=>V()),v:ossa.map(()=>V()),q:ossa.map(()=>Q()),o,vivo:false};};
- const C=[catena(['telo1','telo2','telo3'],base.telo3.clone().multiplyScalar(.92),{...D,mantello:1}),catena(['chioma'],V(0,-.24,-.05),CH)];let T=Math.random()*20,vento=V();
+ const C=[catena(['telo1','telo2','telo3'],base.telo3.clone().multiplyScalar(.92),{...D,mantello:1}),catena(['chioma'],k==='quarto'?V(0,-.62,-.11):V(0,-.24,-.05),CH)];let T=Math.random()*20,vento=V();
  const F={tieni:0,passo(dt,x={}){if(dt<=0)return;dt=Math.min(dt,.05);T+=dt;G.updateWorldMatrix(true,true);const K=G.getWorldScale(a).x;G.getWorldPosition(cp).divideScalar(K);const ter=cp.y;
    if(F.p0===undefined||cp.distanceTo(F.p0)>1.2)for(const h of C)h.vivo=false;F.p0=(F.p0||V()).copy(cp);
    O.bacino.getWorldQuaternion(q3);O.bacino.getWorldPosition(ce).divideScalar(K);const gz=V(0,0,-1).applyQuaternion(q3);gz.y=0;gz.normalize();

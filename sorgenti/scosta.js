@@ -6,7 +6,8 @@ const lim=(x,a,b)=>x<a?a:x>b?b:x;
 const CORPI={/* osso: [mezza larghezza, mezza profondita', centro in avanti, da, a] in metri dell'osso */
  panlan:{petto:[.138,.104,.020,-.05,.17],vita:[.122,.088,.034,-.02,.16],bacino:[.158,.120,.020,-.12,.11]},
  athena:{petto:[.138,.104,.020,-.05,.17],vita:[.122,.088,.034,-.02,.16],bacino:[.160,.120,.020,-.12,.11]},
- asonnes:{petto:[.166,.126,.022,-.05,.18],vita:[.150,.108,.030,-.02,.17],bacino:[.172,.132,.022,-.10,.12]}};
+ asonnes:{petto:[.166,.126,.022,-.05,.18],vita:[.150,.108,.030,-.02,.17],bacino:[.172,.132,.022,-.10,.12]},
+ quarto:{petto:[.172,.134,.022,-.05,.18],vita:[.150,.116,.030,-.02,.17],bacino:[.182,.140,.022,-.10,.12]}};
 export function scosta(THREE,g,O,chi){const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion(),C=CORPI[chi],nomi=Object.keys(C),M=nomi.map(()=>new THREE.Matrix4()),I=nomi.map(()=>new THREE.Matrix4());
  const S=V(),E=V(),W=V(),H=V(),t=V(),n=V(),a=V(),b=V(),ax=V(),q=Q(),r=Q(),pq=Q(),w0=Q(),v=V(),v2=V(),sp=V();let sc=1;
  const st={S:{g:0,b:0,m:0},D:{g:0,b:0,m:0},gi:{S:0,D:0},prof:{},attivo:true};

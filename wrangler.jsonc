@@ -1,0 +1,6 @@
+{
+  // Serve solo a Cloudflare: pubblica i file di questa cartella cosi' come sono
+  "name": "tcj-careless",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
