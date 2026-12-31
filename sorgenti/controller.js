@@ -1,6 +1,6 @@
 /* Il controller: legge levette e tasti dal browser. I tasti sono per posizione (basso, destra, sinistra, alto), così valgono per PlayStation, Xbox e Nintendo. */
 const NOMI=['basso','destra','sinistra','alto','L1','R1','L2','R2','select','start','L3','R3','su','giu','sin','des'];
-const SEGNI={ps:{basso:'✕',destra:'○',sinistra:'□',alto:'△',select:'Share',R3:'R3',L3:'L3',start:'Options'},xbox:{basso:'A',destra:'B',sinistra:'X',alto:'Y',select:'View',R3:'RS',L3:'LS',start:'Menu'},nintendo:{basso:'B',destra:'A',sinistra:'Y',alto:'X',select:'−',R3:'R3',L3:'L3',start:'+'}};
+const SEGNI={ps:{basso:'✕',destra:'○',sinistra:'□',alto:'△',select:'Share',R3:'R3',L3:'L3',start:'Options',L1:'L1',R1:'R1',L2:'L2',R2:'R2'},xbox:{basso:'A',destra:'B',sinistra:'X',alto:'Y',select:'View',R3:'RS',L3:'LS',start:'Menu',L1:'LB',R1:'RB',L2:'LT',R2:'RT'},nintendo:{basso:'B',destra:'A',sinistra:'Y',alto:'X',select:'−',R3:'R3',L3:'L3',start:'+',L1:'L',R1:'R',L2:'ZL',R2:'ZR'}};
 const leva=(x=0,y=0,d=.16)=>{const l=Math.hypot(x,y);if(l<d)return{x:0,y:0,l:0};const k=Math.min(1,(l-d)/(.95-d));return{x:x/l*k,y:y/l*k,l:k};};
 /* alcuni browser non riordinano i tasti: si rimettono a posto quelli PlayStation, con la croce letta come asse */
 const croce=v=>{const r={};if(v===undefined||v>1.05||v<-1.05)return r;const k=Math.round((v+1)*3.5);if(k===7||k<=1)r.su=1;if(k>=1&&k<=3)r.des=1;if(k>=3&&k<=5)r.giu=1;if(k>=5&&k<=7)r.sin=1;return r;};
