@@ -1,6 +1,9 @@
 {
-  // Serve solo a Cloudflare: pubblica i file di questa cartella cosi' come sono
+  // Serve solo a Cloudflare: pubblica i file di questa cartella e il centralino della nave condivisa
   "name": "tcj-careless",
+  "main": "sorgenti/centralino.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/nave"] },
+  "durable_objects": { "bindings": [{ "name": "NAVE", "class_name": "Nave" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Nave"] }]
 }
