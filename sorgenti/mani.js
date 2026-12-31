@@ -35,12 +35,15 @@ export function mani(THREE,pugni){const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z
    Gq.morphAttributes.position=Po.map(a=>new THREE.BufferAttribute(a,3));if(No)Gq.morphAttributes.normal=No.map(a=>new THREE.BufferAttribute(a,3));Gq.morphTargetsRelative=true;q.o.morphTargetInfluences=new Array(K).fill(0);q.o.morphTargetDictionary={pugno:0,pollice:1,indice:2,medio:3,anulare:4,mignolo:5,stendeI:6,stendeA:7,stendeP:8};}
   LATI[l]={L,F,c:[0,.04,.08,.14,.20],v:[0,0,0,0,0],e:[0,0,0],ev:[0,0,0],x:0,forma:null,w:0,ph:Math.random()*9,debug:{pt,chi,pe,g}};}
  const ok=!!(LATI.S&&LATI.D);let T=Math.random()*20;const W=[21,26,23.5,21,19];
+ const stampa=a=>{const pa=lim((a.c[1]+a.c[2]+a.c[3]+a.c[4])/4,0,1);for(const q of a.L){const I=q.o.morphTargetInfluences;I[0]=pa;for(let k=0;k<5;k++)I[1+k]=lim(a.c[k],-.05,1.04);I[6]=a.e[0]*(1-lim(a.c[1],0,1));I[7]=a.e[1]*(1-lim((a.c[2]+a.c[3]+a.c[4])/3,0,1));I[8]=a.e[2]*(1-lim(a.c[0],0,1));}};
  return{ok,LATI,FORME,
   /* chi la usa chiede ogni fotogramma: quanto chiusa, in che forma, con che peso */
   vuoi(l,x,forma=null,w=1){const a=LATI[l];if(!a)return;a.x=x;a.forma=forma&&FORME[forma]||null;a.w=w;a.tocca=2;},
+  /* le dita di un altro player: arrivano gia' decise */
+  metti(l,v){const a=LATI[l];if(!a)return;for(let k=0;k<5;k++)a.c[k]=v[k];for(let k=0;k<3;k++)a.e[k]=v[5+k];stampa(a);},
   /* base = come stanno le dita quando nessuno le usa (0 rilassate, 1 pugno) */
   passo(dt,base=0){T+=dt;for(const l of['S','D']){const a=LATI[l];if(!a)continue;if(a.tocca>0)a.tocca--;else{a.w=0;a.forma=null;}const u=a.w,x=mix(base,a.x,u),f=a.forma;
     for(let k=0;k<5;k++){const ri=[.02,.02,.07,.13,.20][k],vivo=.030*Math.sin(T*(.61+.13*k)+a.ph+k*1.7)+.018*Math.sin(T*1.9+k*2.3+a.ph);let c=x+(ri+vivo)*(1-x);if(f)c=mix(c,f.c[k]+vivo*.6,u);c=lim(c,-.06,1);const w=W[k],z=.92;const n=Math.max(1,Math.ceil(dt/.010)),h=dt/n;for(let i=0;i<n;i++){a.v[k]+=(w*w*(c-a.c[k])-2*z*w*a.v[k])*h;a.c[k]+=a.v[k]*h;}}
     for(let k=0;k<3;k++){const c=(f?f.e[k]*u:0);a.e[k]+=(c-a.e[k])*(1-Math.exp(-dt*[17,15,13][k]));}
-    const pa=lim((a.c[1]+a.c[2]+a.c[3]+a.c[4])/4,0,1);for(const q of a.L){const I=q.o.morphTargetInfluences;I[0]=pa;for(let k=0;k<5;k++)I[1+k]=lim(a.c[k],-.05,1.04);I[6]=a.e[0]*(1-lim(a.c[1],0,1));I[7]=a.e[1]*(1-lim((a.c[2]+a.c[3]+a.c[4])/3,0,1));I[8]=a.e[2]*(1-lim(a.c[0],0,1));}}}};
+    stampa(a);}}};
 }

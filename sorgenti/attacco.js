@@ -29,7 +29,7 @@ export function attacco(THREE,g,O,base,k,Tm,misura,pugni,PE,mv){
  function colpisci(tipo){const L=tipo==='P'?S_.pesanti:S_.leggeri;st.i=st.fase==='colpo'&&st.tipo===tipo?(st.i+1)%L.length:0;st.tipo=tipo;via_(L[st.i]);}
  const inizia=()=>{parte();st.fase='estrai';st.m=S_.estrai;st.t=0;st.coda=null;cambia('estrai',14);};
  function parte(){/* chi prende quale lama: ogni mano quella dalla sua parte */if(!C.doppie)return;g.updateWorldMatrix(true,false);const x=A.map(a=>{a.o.updateWorldMatrix(true,false);v1.set(0,-.3,0).applyMatrix4(a.o.matrixWorld);return g.worldToLocal(v1).x;});const d=x[0]<x[1]?0:1;A[d].mano='D';A[1-d].mano='S';}
- const F={st,MO,nomi,get attivo(){return st.fase!==null;},get colpisce(){return st.fase==='colpo'||st.fase==='estrai'&&!!st.coda;},get armata(){return st.armata;},
+ const F={st,MO,nomi,pezzi:A,get attivo(){return st.fase!==null;},get colpisce(){return st.fase==='colpo'||st.fase==='estrai'&&!!st.coda;},get armata(){return st.armata;},
   /* mentre si colpisce comanda la mossa, non la leva */
   blocca(){return st.fase==='colpo'&&!(st.t>=st.m.esci&&st.vuoi);},
   stile(n){if(n&&pronti_ok(n)&&n!==st.stile){st.stile=n;S_=stile(n);if(st.fase==='colpo')fine();cambia('stile'+n,9);}return st.stile;},
